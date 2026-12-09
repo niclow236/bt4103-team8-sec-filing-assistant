@@ -197,7 +197,7 @@ The system is evaluated as a comparative study of at least two configurations, a
 
 ## Tech stack
 
-Python is the primary language. The team has no budget for paid APIs, so nothing in the project needs a paid account. The embedding model and the search indexes run on the machine running the code, and so, by default, does the language model for a command or a notebook, with no account or key. Two hosted options answer in seconds rather than minutes: NUS SoC's SOCLAAS API, with a key from your SoC account, which SoC pays for, and Mistral's API on its free plan, with a free account and API key of your own. The hosted app and the demo answer with SOCLAAS, with Mistral as the fallback. Exact versions are pinned in `requirements.txt`.
+Python is the primary language. The team has no budget for paid APIs, so nothing the project requires needs a paid account. The embedding model and the search indexes run on the machine running the code, and so, by default, does the language model for a command or a notebook, with no account or key. Two hosted options answer in seconds rather than minutes: NUS SoC's SOCLAAS API, with a key from your SoC account, which SoC pays for, and Mistral's API, with an account and API key of your own. Mistral charges for API usage since December 2026, so that optional fallback needs billing set up on the account. The hosted app and the demo answer with SOCLAAS, with Mistral as the fallback. Exact versions are pinned in `requirements.txt`.
 
 | Layer | What it uses |
 |---|---|
@@ -1291,15 +1291,15 @@ from. One of three providers writes the answer, chosen with `LLM_PROVIDER` in
   once the model is downloaded, but an answer takes minutes on a laptop; see
   [How long an answer takes](#how-long-an-answer-takes).
 - `soclaas`, what the app opens on: an open-weight model on NUS SoC's SOCLAAS
-  API, which serves larger models than Mistral's free plan. An answer takes
+  API, which serves larger models than Mistral's free plan did. An answer takes
   about a second, and needs an internet connection (no VPN) and a SOCLAAS API
   key. The team answers with it in the hosted app and the demo, so set it up
   first for hosted answers; the
   [decision](#g-rows-over-a-full-matrix-runs-recorded-evidence) says why.
-- `mistral`: an open-weight Ministral model on Mistral's API, on the free plan.
-  An answer takes about two seconds, and needs an internet connection and an
-  API key from your own Mistral account. It is the fallback for when SOCLAAS is
-  down or a limit is hit.
+- `mistral`: an open-weight Ministral model on Mistral's API, paid per use
+  since December 2026. An answer takes about two seconds, and needs an internet
+  connection and an API key from your own Mistral account, with billing set up.
+  It is the fallback for when SOCLAAS is down or a limit is hit.
 
 All get the same prompt and the same answer schema, and everything before and
 after generation is the same code. Each answer records the provider and model
@@ -1337,17 +1337,22 @@ Two more settings in `.env` change how Ollama runs. Neither is required:
 ### Setting up Mistral
 
 Only needed to answer with Mistral. Everyone uses a key from their own account.
-A key works like a password, and the free plan's rate limits are per account, so
-never share yours or use a teammate's. That includes the demo: whoever presents
+Mistral charges for API usage since December 2026: its free plan no longer
+covers API calls, so every answer, and every run judged by `ministral-8b-2512`,
+is billed to the account whose key made it. A key works like a password, and
+rate limits and charges are per account, so never share yours or use a
+teammate's. That includes the demo: whoever presents
 from their own computer uses their own key. The hosted app is the exception: it
 will use a key the team chooses, set on the host, as the fallback to SOCLAAS.
 
-1. Sign up at <https://console.mistral.ai> and choose the free plan. It needs no
-   credit card; signing up with an email address asks you to verify a phone
+1. Sign up at <https://console.mistral.ai> and set up billing, since the API
+   is no longer free. [Mistral's pricing](https://mistral.ai/pricing) lists
+   current rates. Signing up with an email address asks you to verify a phone
    number.
-2. Turn off training on your data. On the free plan Mistral may train its
-   models on your API calls unless you opt out: in the Admin Panel, open
-   Privacy and turn off the toggle under Anonymous improvement data.
+2. Turn off training on your data if your plan shows the option: in the Admin
+   Panel, open Privacy and turn off the toggle under Anonymous improvement
+   data. On the free plan Mistral could train its models on your API calls
+   unless you opted out.
 3. Open API Keys, choose Create new key, and give it a name such as `bt4103`.
    Set its expiry to a date after the demo, or leave it without one, since
    Mistral refuses an expired key. Create it and copy it straight away: the
@@ -1388,7 +1393,7 @@ again. The failures that asking again may fix raise `ProviderBusy`, a kind of
 before it stops a run.
 
 `ministral-8b-2512` is the default because it did best of the four suitable
-chat models the free plan serves. Voxtral Small and Codestral stated figures
+chat models the free plan served when it was chosen. Voxtral Small and Codestral stated figures
 the passages did not hold. Of the two Ministral models, 8B stated more figures
 to the exact digit at `FINAL_K` 16 (20 of 28, against 17 for 14B), abstained
 less (2 against 4), and is allowed six times as many requests a minute. The
@@ -2275,7 +2280,7 @@ measured without the metadata filter searches every filing, and the sidebar
 says so when one is picked.
 
 The sidebar's Answer model box chooses what writes the answer: the local
-Ollama model, Mistral's free API (`ministral-8b-2512`) or SOCLAAS
+Ollama model, Mistral's paid API (`ministral-8b-2512`) or SOCLAAS
 (`qwen3.6:35b`). The two hosted ones answer in seconds rather than minutes and
 need your own key in `.env`, `MISTRAL_API_KEY` or `SOCLAAS_API_KEY`.
 It opens on the provider `.env` names with `LLM_PROVIDER`, and on SOCLAAS when
